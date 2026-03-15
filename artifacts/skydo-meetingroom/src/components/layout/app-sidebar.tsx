@@ -34,12 +34,13 @@ export function AppSidebar() {
   // Define visibility based on role
   const isAdmin = user?.role === 'admin' || user?.role === 'super_admin';
   const isStaff = user?.role === 'staff' || isAdmin;
+  const isStudent = user?.role === 'student';
 
   const menuItems = [
     { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard, show: isAdmin },
     { title: "Quick Access", url: "/quick-access", icon: Zap, show: isStaff },
     { title: "Live Meetings", url: "/meetings/live", icon: Video, show: isStaff },
-    { title: "Recordings", url: "/recordings", icon: FileBox, show: isStaff },
+    { title: "Recordings & Files", url: "/recordings", icon: FileBox, show: isStaff || isStudent },
     { title: "Attendance Report", url: "/reports/attendance", icon: Users, show: isAdmin },
     { title: "Meeting Report", url: "/reports/meetings", icon: BarChart, show: isAdmin },
     { title: "Settings", url: "/settings", icon: Settings, show: isAdmin },

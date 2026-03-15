@@ -6,6 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { 
   Mic, MicOff, Video, VideoOff, MonitorUp, PenTool, 
   Archive, Square, PhoneOff, MessageSquare, HelpCircle, 
@@ -38,6 +46,7 @@ export default function MeetingRoom() {
   const [newQuestion, setNewQuestion] = useState("");
 
   const [timeLeft, setTimeLeft] = useState(45 * 60); // 45 mins in seconds
+  const [endDialogOpen, setEndDialogOpen] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -90,6 +99,21 @@ export default function MeetingRoom() {
     setTimeout(() => {
       setReactions(prev => prev.filter(r => r.id !== id));
     }, 2000);
+  };
+
+  const handleEndMeeting = () => {
+    if (isPresenter) {
+      setEndDialogOpen(true);
+    } else {
+      // Audience simply leaves
+      setLocation('/recordings');
+    }
+  };
+
+  const confirmEndMeeting = () => {
+    setEndDialogOpen(false);
+    const dest = user?.role === 'staff' ? '/quick-access' : '/dashboard';
+    setLocation(dest);
   };
 
   return (
@@ -259,9 +283,9 @@ export default function MeetingRoom() {
                 </div>
               )}
 
-              <Button variant="destructive" className="rounded-full px-6 h-12 font-bold shadow-lg shadow-destructive/20 hover-elevate">
+              <Button variant="destructive" className="rounded-full px-6 h-12 font-bold shadow-lg shadow-destructive/20 hover-elevate" onClick={handleEndMeeting}>
                 <PhoneOff className="w-5 h-5 mr-2" />
-                End
+                {isPresenter ? 'End Meeting' : 'Leave'}
               </Button>
             </div>
 
@@ -433,6 +457,26 @@ export default function MeetingRoom() {
           </div>
         </div>
       </div>
+
+      {/* End Meeting Confirmation Dialog */}
+      <Dialog open={endDialogOpen} onOpenChange={setEndDialogOpen}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-destructive">
+              <PhoneOff className="w-5 h-5" /> End Meeting for Everyone?
+            </DialogTitle>
+            <DialogDescription>
+              This will end the session for all participants. The recording (if any) will be saved and available for download.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => setEndDialogOpen(false)}>Cancel</Button>
+            <Button variant="destructive" onClick={confirmEndMeeting}>
+              <PhoneOff className="w-4 h-4 mr-2" /> End Meeting
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </MainLayout>
   );
 }
