@@ -3,13 +3,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MOCK_MEETINGS, MOCK_TREND_DATA } from "@/lib/mock-data";
-import { Users, Calendar as CalendarIcon, CheckCircle, AlertCircle, ArrowRight } from "lucide-react";
-import { Link } from "wouter";
+import { Users, Calendar as CalendarIcon, CheckCircle, AlertCircle, ArrowRight, Video, Play } from "lucide-react";
+import { Link, useLocation } from "wouter";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 export default function Dashboard() {
+  const [, setLocation] = useLocation();
   const activeMeetings = MOCK_MEETINGS.filter(m => m.status === 'ongoing');
   const unapproved = MOCK_MEETINGS.filter(m => m.approvalStatus === 'unapproved');
+
+  const handleJoin = (id: string, isOngoing: boolean) => {
+    setLocation(`/meeting/room?role=presenter&id=${id}`);
+  };
 
   return (
     <MainLayout>
@@ -18,7 +23,12 @@ export default function Dashboard() {
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Dashboard</h1>
           <p className="text-muted-foreground mt-1">Overview of all platform activities</p>
         </div>
-        <Button className="hover-elevate">Generate Report</Button>
+        <div className="flex gap-3">
+          <Button variant="outline" onClick={() => setLocation('/quick-access')}>Schedule Meeting</Button>
+          <Button className="hover-elevate" onClick={() => setLocation('/quick-access')}>
+            <Video className="w-4 h-4 mr-2" /> Start Meeting
+          </Button>
+        </div>
       </div>
 
       {/* Metric Cards */}
@@ -110,15 +120,15 @@ export default function Dashboard() {
           </CardHeader>
           <div className="flex-1 overflow-auto p-0">
             {MOCK_MEETINGS.slice(0, 5).map((meeting, i) => (
-              <div key={meeting.id} className={`p-4 flex items-start justify-between ${i !== 0 ? 'border-t' : ''} hover:bg-muted/50 transition-colors`}>
-                <div>
+              <div key={meeting.id} className={`p-4 flex items-start justify-between gap-3 ${i !== 0 ? 'border-t' : ''} hover:bg-muted/50 transition-colors`}>
+                <div className="min-w-0 flex-1">
                   <h4 className="font-semibold text-sm line-clamp-1">{meeting.title}</h4>
                   <p className="text-xs text-muted-foreground mt-1">{meeting.hostName}</p>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     {new Date(meeting.startTime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} • {meeting.duration} min
                   </p>
                 </div>
-                <div className="flex flex-col items-end gap-2">
+                <div className="flex flex-col items-end gap-2 shrink-0">
                   <Badge variant={meeting.status === 'ongoing' ? 'default' : 'secondary'} className="text-[10px]">
                     {meeting.status}
                   </Badge>
@@ -126,6 +136,16 @@ export default function Dashboard() {
                     <Badge variant="outline" className="text-[10px] text-amber-600 border-amber-200 bg-amber-50">
                       Unapproved
                     </Badge>
+                  )}
+                  {meeting.status === 'ongoing' && (
+                    <Button size="sm" className="h-6 text-xs px-2" onClick={() => handleJoin(meeting.id, true)}>
+                      <Video className="w-3 h-3 mr-1" /> Join
+                    </Button>
+                  )}
+                  {meeting.status === 'scheduled' && meeting.approvalStatus === 'approved' && (
+                    <Button size="sm" variant="outline" className="h-6 text-xs px-2" onClick={() => handleJoin(meeting.id, false)}>
+                      <Play className="w-3 h-3 mr-1" /> Start
+                    </Button>
                   )}
                 </div>
               </div>
