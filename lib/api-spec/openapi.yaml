@@ -1,22 +1,37 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Skydo Meeting Room API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: meetings
+    description: Meeting management
+  - name: messages
+    description: Chat messages
+  - name: questions
+    description: Q&A
+  - name: reports
+    description: Reports
+  - name: users
+    description: User management
+  - name: settings
+    description: Settings
+  - name: attachments
+    description: File attachments
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +39,448 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Unauthorized
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout user
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /meetings:
+    get:
+      operationId: listMeetings
+      tags: [meetings]
+      summary: List meetings
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [upcoming, ongoing, past, approved, unapproved]
+        - in: query
+          name: date
+          schema:
+            type: string
+        - in: query
+          name: dateFrom
+          schema:
+            type: string
+        - in: query
+          name: dateTo
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of meetings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Meeting"
+    post:
+      operationId: createMeeting
+      tags: [meetings]
+      summary: Create a meeting
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMeetingRequest"
+      responses:
+        "201":
+          description: Meeting created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Meeting"
+
+  /meetings/{id}:
+    get:
+      operationId: getMeeting
+      tags: [meetings]
+      summary: Get meeting by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Meeting details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Meeting"
+
+  /meetings/{id}/approve:
+    post:
+      operationId: approveMeeting
+      tags: [meetings]
+      summary: Approve a meeting
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Meeting approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Meeting"
+
+  /meetings/{id}/deny:
+    post:
+      operationId: denyMeeting
+      tags: [meetings]
+      summary: Deny a meeting
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                comment:
+                  type: string
+      responses:
+        "200":
+          description: Meeting denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Meeting"
+
+  /meetings/{id}/end:
+    post:
+      operationId: endMeeting
+      tags: [meetings]
+      summary: End a meeting
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Meeting ended
+
+  /meetings/{id}/messages:
+    get:
+      operationId: listMessages
+      tags: [messages]
+      summary: List chat messages for a meeting
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a message
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageRequest"
+      responses:
+        "201":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  /meetings/{id}/questions:
+    get:
+      operationId: listQuestions
+      tags: [questions]
+      summary: List Q&A questions for a meeting
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Question"
+    post:
+      operationId: submitQuestion
+      tags: [questions]
+      summary: Submit a question
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+              required: [text]
+      responses:
+        "201":
+          description: Question submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+
+  /meetings/{id}/questions/{questionId}/answer:
+    post:
+      operationId: answerQuestion
+      tags: [questions]
+      summary: Answer a question
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: questionId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                answer:
+                  type: string
+              required: [answer]
+      responses:
+        "200":
+          description: Question answered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+
+  /meetings/{id}/attachments:
+    get:
+      operationId: listAttachments
+      tags: [attachments]
+      summary: List attachments for a meeting
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of attachments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Attachment"
+
+  /reports/attendance:
+    get:
+      operationId: getAttendanceReport
+      tags: [reports]
+      summary: Get student attendance report
+      parameters:
+        - in: query
+          name: filterType
+          schema:
+            type: string
+            enum: [class, student, staff, date, dateRange, meeting]
+        - in: query
+          name: filterValue
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [all, present, absent, onDuty]
+        - in: query
+          name: dateFrom
+          schema:
+            type: string
+        - in: query
+          name: dateTo
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Attendance report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceReport"
+
+  /reports/meetings:
+    get:
+      operationId: getMeetingReport
+      tags: [reports]
+      summary: Get meeting statistics report
+      parameters:
+        - in: query
+          name: filterType
+          schema:
+            type: string
+            enum: [today, date, dateRange, approved, unapproved, scheduled]
+        - in: query
+          name: dateFrom
+          schema:
+            type: string
+        - in: query
+          name: dateTo
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Meeting report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeetingReport"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [meetings]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get settings
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+    put:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Settings"
+      responses:
+        "200":
+          description: Settings updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List users
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +488,370 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required: [username, password]
+
+    LoginResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+      required: [user, token]
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [super_admin, admin, staff, student]
+        email:
+          type: string
+        phone:
+          type: string
+        department:
+          type: string
+        classId:
+          type: string
+        avatarUrl:
+          type: string
+      required: [id, username, name, role]
+
+    Meeting:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        hostId:
+          type: integer
+        hostName:
+          type: string
+        status:
+          type: string
+          enum: [scheduled, ongoing, ended, approved, unapproved]
+        startTime:
+          type: string
+        endTime:
+          type: string
+        duration:
+          type: integer
+        joinLink:
+          type: string
+        seatLimit:
+          type: integer
+        participantCount:
+          type: integer
+        isRecording:
+          type: boolean
+        hasRecording:
+          type: boolean
+        recordingUrl:
+          type: string
+        approvalStatus:
+          type: string
+          enum: [approved, unapproved, denied]
+        approvalComment:
+          type: string
+        class:
+          type: string
+        subject:
+          type: string
+        description:
+          type: string
+      required: [id, title, hostId, hostName, status, startTime, approvalStatus]
+
+    CreateMeetingRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        startTime:
+          type: string
+        duration:
+          type: integer
+        seatLimit:
+          type: integer
+        enableRecording:
+          type: boolean
+        class:
+          type: string
+        subject:
+          type: string
+        description:
+          type: string
+        invitees:
+          type: array
+          items:
+            type: string
+      required: [title, startTime]
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+        meetingId:
+          type: integer
+        senderId:
+          type: integer
+        senderName:
+          type: string
+        senderRole:
+          type: string
+        text:
+          type: string
+        timestamp:
+          type: string
+        attachmentUrl:
+          type: string
+        attachmentName:
+          type: string
+      required: [id, meetingId, senderId, senderName, senderRole, text, timestamp]
+
+    SendMessageRequest:
+      type: object
+      properties:
+        text:
+          type: string
+      required: [text]
+
+    Question:
+      type: object
+      properties:
+        id:
+          type: integer
+        meetingId:
+          type: integer
+        askerId:
+          type: integer
+        askerName:
+          type: string
+        text:
+          type: string
+        answer:
+          type: string
+        isAnswered:
+          type: boolean
+        timestamp:
+          type: string
+      required: [id, meetingId, askerId, askerName, text, isAnswered, timestamp]
+
+    Attachment:
+      type: object
+      properties:
+        id:
+          type: integer
+        meetingId:
+          type: integer
+        uploaderId:
+          type: integer
+        uploaderName:
+          type: string
+        fileName:
+          type: string
+        fileUrl:
+          type: string
+        fileSize:
+          type: integer
+        fileType:
+          type: string
+        uploadedAt:
+          type: string
+      required: [id, meetingId, uploaderId, uploaderName, fileName, fileUrl, uploadedAt]
+
+    AttendanceRecord:
+      type: object
+      properties:
+        studentId:
+          type: string
+        studentName:
+          type: string
+        class:
+          type: string
+        date:
+          type: string
+        meetingTitle:
+          type: string
+        status:
+          type: string
+          enum: [present, absent, onDuty]
+        duration:
+          type: integer
+      required: [studentId, studentName, class, date, status]
+
+    AttendanceReport:
+      type: object
+      properties:
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/AttendanceRecord"
+        totalPresent:
+          type: integer
+        totalAbsent:
+          type: integer
+        totalOnDuty:
+          type: integer
+        total:
+          type: integer
+      required: [records, totalPresent, totalAbsent, totalOnDuty, total]
+
+    MeetingReportItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        host:
+          type: string
+        date:
+          type: string
+        duration:
+          type: integer
+        participantCount:
+          type: integer
+        status:
+          type: string
+        approvalStatus:
+          type: string
+        hasRecording:
+          type: boolean
+      required: [id, title, host, date, status, approvalStatus]
+
+    MeetingReport:
+      type: object
+      properties:
+        meetings:
+          type: array
+          items:
+            $ref: "#/components/schemas/MeetingReportItem"
+        totalMeetings:
+          type: integer
+        totalDuration:
+          type: integer
+        totalParticipants:
+          type: integer
+        approvedCount:
+          type: integer
+        unapprovedCount:
+          type: integer
+      required: [meetings, totalMeetings, totalDuration, totalParticipants, approvedCount, unapprovedCount]
+
+    DashboardStats:
+      type: object
+      properties:
+        activeSessions:
+          type: integer
+        totalParticipantsNow:
+          type: integer
+        scheduledToday:
+          type: integer
+        approvedMeetings:
+          type: integer
+        unapprovedMeetings:
+          type: integer
+        totalMeetingsThisMonth:
+          type: integer
+        recentMeetings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Meeting"
+        trendData:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+              count:
+                type: integer
+      required: [activeSessions, totalParticipantsNow, scheduledToday, approvedMeetings, unapprovedMeetings, totalMeetingsThisMonth]
+
+    Settings:
+      type: object
+      properties:
+        general:
+          type: object
+          properties:
+            siteName:
+              type: string
+            maxSessionDuration:
+              type: integer
+            allowGuestAccess:
+              type: boolean
+        video:
+          type: object
+          properties:
+            defaultResolution:
+              type: string
+            allowVirtualBackground:
+              type: boolean
+            allowSecondCamera:
+              type: boolean
+            allowScreenShare:
+              type: boolean
+        audio:
+          type: object
+          properties:
+            muteOnJoin:
+              type: boolean
+            noiseCancellation:
+              type: boolean
+        chat:
+          type: object
+          properties:
+            enabled:
+              type: boolean
+            allowFileUpload:
+              type: boolean
+            maxFileSize:
+              type: integer
+        emojis:
+          type: object
+          properties:
+            enabled:
+              type: boolean
+            allowedReactions:
+              type: array
+              items:
+                type: string
+        theme:
+          type: object
+          properties:
+            primaryColor:
+              type: string
+            logoUrl:
+              type: string
+            darkMode:
+              type: boolean
+        meeting:
+          type: object
+          properties:
+            requireApproval:
+              type: boolean
+            defaultSeatLimit:
+              type: integer
+            cloudRecordingLimit:
+              type: integer
+            localRecordingEnabled:
+              type: boolean
+            cloudRecordingEnabled:
+              type: boolean

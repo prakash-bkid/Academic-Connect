@@ -1,0 +1,17 @@
+packages:
+  "recharts": "For dashboard meeting trend charts and visual analytics"
+  "date-fns": "For formatting meeting dates and times"
+  "framer-motion": "For page transitions, modal animations, and floating reaction emojis"
+
+images:
+  - path: "artifacts/skydo-meetingroom/public/images/skydo-logo.png"
+    description: "A clean, modern, professional logo for an academic meeting platform called 'Skydo'. Minimal geometric icon in navy blue and bright white, transparent background."
+    aspect_ratio: "1:1"
+  - path: "artifacts/skydo-meetingroom/public/images/login-hero.png"
+    description: "Abstract architectural background suitable for a university or college platform. Clean, bright, with subtle geometric shapes and soft shadows in navy and light grey tones."
+    aspect_ratio: "16:9"
+
+notes:
+  - Using mocked data extensively to ensure the prototype runs perfectly without a backend
+  - Implementing full React state for Chat, Q&A, and Meeting Room features for maximum interactivity
+  - Role-based routing is handled entirely in the frontend using localStorage
