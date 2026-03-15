@@ -63,7 +63,7 @@ export default function Login() {
             transition={{ duration: 0.8 }}
           >
             <h1 className="text-5xl font-bold leading-tight mb-6">
-              Academic <br/>Collaboration<br/>Platform.
+              skydo-meetup
             </h1>
             <p className="text-primary-foreground/80 text-lg max-w-md">
               A specialized remote presentation and collaboration environment tailored for schools and colleges.
