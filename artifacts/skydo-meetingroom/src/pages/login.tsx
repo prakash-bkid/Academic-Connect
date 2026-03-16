@@ -24,8 +24,7 @@ export default function Login() {
       } else if (result.role === 'staff') {
         setLocation('/quick-access');
       } else {
-        // Mock join a meeting for a student directly
-        setLocation('/meeting/room?id=M1');
+        setLocation('/student-dashboard');
       }
     } else {
       setError(result.message || "Login failed");

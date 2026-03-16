@@ -7,7 +7,10 @@ import {
   Settings, 
   Users, 
   BarChart,
-  LogOut
+  LogOut,
+  UserPlus,
+  GraduationCap,
+  ClipboardList
 } from "lucide-react";
 import {
   Sidebar,
@@ -36,15 +39,27 @@ export function AppSidebar() {
   const isStaff = user?.role === 'staff' || isAdmin;
   const isStudent = user?.role === 'student';
 
+  const isStaffOnly = user?.role === 'staff';
+
   const menuItems = [
-    { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard, show: isAdmin },
-    { title: "Quick Access", url: "/quick-access", icon: Zap, show: isStaff },
-    { title: "Live Meetings", url: "/meetings/live", icon: Video, show: isStaff },
-    { title: "Recordings & Files", url: "/recordings", icon: FileBox, show: isStaff || isStudent },
-    { title: "Attendance Report", url: "/reports/attendance", icon: Users, show: isAdmin },
-    { title: "Meeting Report", url: "/reports/meetings", icon: BarChart, show: isAdmin },
-    { title: "Settings", url: "/settings", icon: Settings, show: isAdmin },
-  ].filter(item => item.show);
+    // Admin / Super Admin
+    { title: "Dashboard",          url: "/dashboard",          icon: LayoutDashboard, show: isAdmin },
+    { title: "Live Meetings",      url: "/meetings/live",      icon: Video,           show: isAdmin },
+    { title: "Attendance Report",  url: "/reports/attendance", icon: Users,           show: isAdmin },
+    { title: "Meeting Report",     url: "/reports/meetings",   icon: BarChart,        show: isAdmin },
+    { title: "Settings",           url: "/settings",           icon: Settings,        show: isAdmin },
+    // Staff
+    { title: "Quick Access",       url: "/quick-access",       icon: Zap,             show: isStaff },
+    { title: "Live Meetings",      url: "/meetings/live",      icon: Video,           show: isStaffOnly },
+    { title: "Recordings & Files", url: "/recordings",         icon: FileBox,         show: isStaffOnly },
+    { title: "Manage Students",    url: "/staff/students",     icon: UserPlus,        show: isStaffOnly },
+    // Student
+    { title: "Dashboard",          url: "/student-dashboard",  icon: GraduationCap,   show: isStudent },
+    { title: "Attendance",         url: "/reports/attendance", icon: ClipboardList,   show: isStudent },
+    { title: "Recordings & Files", url: "/recordings",         icon: FileBox,         show: isStudent },
+  ].filter((item, idx, arr) =>
+    item.show && arr.findIndex(x => x.url === item.url && x.show) === idx
+  );
 
   return (
     <Sidebar className="border-r shadow-sm">

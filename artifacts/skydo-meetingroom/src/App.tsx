@@ -13,6 +13,8 @@ import AttendanceReport from "./pages/attendance-report";
 import MeetingReport from "./pages/meeting-report";
 import LiveMeetings from "./pages/live-meetings";
 import Recordings from "./pages/recordings";
+import StudentDashboard from "./pages/student-dashboard";
+import StaffManageStudents from "./pages/staff-manage-students";
 
 const queryClient = new QueryClient();
 
@@ -29,6 +31,8 @@ function Router() {
       <Route path="/reports/meetings" component={MeetingReport} />
       <Route path="/meetings/live" component={LiveMeetings} />
       <Route path="/recordings" component={Recordings} />
+      <Route path="/student-dashboard" component={StudentDashboard} />
+      <Route path="/staff/students" component={StaffManageStudents} />
       <Route component={NotFound} />
     </Switch>
   );

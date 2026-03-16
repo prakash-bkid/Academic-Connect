@@ -10,7 +10,47 @@ export interface User {
   role: Role;
   avatar?: string;
   class?: string;
+  department?: string;
+  phone?: string;
+  email?: string;
 }
+
+// ─── Invite Lists ───────────────────────────────────────────────────────────
+export interface InviteStudent {
+  id: string; name: string; class: string; phone: string; email: string;
+}
+export interface InviteStaff {
+  id: string; name: string; class: string; department: string; phone: string; email: string;
+}
+export interface InviteAuthority {
+  id: string; name: string; role: string; email: string;
+}
+
+export const INVITE_STUDENTS: InviteStudent[] = [
+  { id: 'STU2024001', name: 'Rahul Kumar',   class: 'CS-101', phone: '9876543210', email: 'rahul.k@edu.in' },
+  { id: 'STU2024002', name: 'Priya Singh',   class: 'CS-101', phone: '9876543211', email: 'priya.s@edu.in' },
+  { id: 'STU2024003', name: 'Amit Patel',    class: 'CS-101', phone: '9876543212', email: 'amit.p@edu.in' },
+  { id: 'STU2024004', name: 'Neha Sharma',   class: 'MAT-301', phone: '9876543213', email: 'neha.s@edu.in' },
+  { id: 'STU2024005', name: 'Vikram Gupta',  class: 'MAT-301', phone: '9876543214', email: 'vikram.g@edu.in' },
+  { id: 'STU2024006', name: 'Sneha Reddy',   class: 'PHY-101', phone: '9876543215', email: 'sneha.r@edu.in' },
+  { id: 'STU2024007', name: 'Arjun Mehta',   class: 'PHY-101', phone: '9876543216', email: 'arjun.m@edu.in' },
+  { id: 'STU2024008', name: 'Kavya Nair',    class: 'ENG-201', phone: '9876543217', email: 'kavya.n@edu.in' },
+];
+
+export const INVITE_STAFF: InviteStaff[] = [
+  { id: 'STAFF001', name: 'Dr. Sarah Johnson', class: 'MAT-301', department: 'Mathematics',    phone: '9100000001', email: 'sarah.j@edu.in' },
+  { id: 'STAFF002', name: 'Prof. Robert Smith', class: 'PHY-101', department: 'Physics',       phone: '9100000002', email: 'robert.s@edu.in' },
+  { id: 'STAFF003', name: 'Dr. Emily Chen',    class: 'ENG-201', department: 'English',        phone: '9100000003', email: 'emily.c@edu.in' },
+  { id: 'STAFF004', name: 'Dr. Alan Turing',   class: 'CS-101',  department: 'Computer Science', phone: '9100000004', email: 'alan.t@edu.in' },
+  { id: 'STAFF005', name: 'Prof. Maria Lopez', class: 'BIO-101', department: 'Biology',        phone: '9100000005', email: 'maria.l@edu.in' },
+];
+
+export const INVITE_AUTHORITY: InviteAuthority[] = [
+  { id: 'AUTH001', name: 'Dr. Ramesh Kumar',   role: 'Principal',         email: 'principal@edu.in' },
+  { id: 'AUTH002', name: 'Prof. Sunita Rao',   role: 'Vice Principal',    email: 'vp@edu.in' },
+  { id: 'AUTH003', name: 'Mr. Vijay Mehta',    role: 'Department Head',   email: 'dhead@edu.in' },
+  { id: 'AUTH004', name: 'Dr. Anita Sharma',   role: 'Exam Controller',   email: 'exam@edu.in' },
+];
 
 export const MOCK_USERS: Record<string, User> = {
   'superadmin': { id: 'U1', username: 'superadmin', name: 'Super Admin', role: 'super_admin' },
