@@ -5,7 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Download, Filter } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Download, Filter, FileText, FileSpreadsheet } from "lucide-react";
+import { exportPDF, exportExcel } from "@/lib/export-utils";
 
 const ALL_RECORDS = [
   { id: 1, name: 'Rahul Kumar',  studentId: 'STU2024001', class: 'CS-101', date: '2024-03-15', meeting: 'Computer Science Basics',  status: 'present', duration: '55m' },
@@ -51,6 +58,17 @@ export default function AttendanceReport() {
   const uniqueStudents = [...new Set(ALL_RECORDS.map(r => r.studentId))];
   const uniqueMeetings = [...new Set(ALL_RECORDS.map(r => r.meeting))];
 
+  const ATT_COLUMNS = ['Student Name', 'Student ID', 'Class', 'Meeting', 'Date', 'Duration', 'Status'];
+  const toRows = () =>
+    displayed.map(r => [r.name, r.studentId, r.class, r.meeting, r.date, r.duration,
+      r.status === 'present' ? 'Present' : r.status === 'absent' ? 'Absent' : 'On Duty']);
+
+  const handleExportPDF = () =>
+    exportPDF('Student Attendance', `Filter: ${activeTab} — ${displayed.length} records`, ATT_COLUMNS, toRows());
+
+  const handleExportExcel = () =>
+    exportExcel('Attendance_Report', 'Attendance', ATT_COLUMNS, toRows());
+
   const getValueOptions = () => {
     if (filterType === 'class')   return uniqueClasses.map(c => ({ label: c, value: c }));
     if (filterType === 'student') return uniqueStudents.map(s => ({ label: s, value: s }));
@@ -65,9 +83,21 @@ export default function AttendanceReport() {
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Student Attendance</h1>
           <p className="text-muted-foreground mt-1">Track presence across all online sessions.</p>
         </div>
-        <Button variant="outline" className="bg-white hover-elevate">
-          <Download className="w-4 h-4 mr-2" /> Export CSV
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" className="bg-white hover-elevate">
+              <Download className="w-4 h-4 mr-2" /> Export
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={handleExportPDF}>
+              <FileText className="w-4 h-4 mr-2 text-red-500" /> Export PDF
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={handleExportExcel}>
+              <FileSpreadsheet className="w-4 h-4 mr-2 text-green-600" /> Export Excel (.xlsx)
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       {/* Filter controls */}

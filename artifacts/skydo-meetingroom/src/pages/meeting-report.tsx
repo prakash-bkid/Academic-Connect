@@ -5,8 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Download, Eye, CheckCircle, XCircle } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Download, Eye, CheckCircle, XCircle, FileText, FileSpreadsheet } from "lucide-react";
 import { MOCK_MEETINGS, Meeting } from "@/lib/mock-data";
+import { exportPDF, exportExcel } from "@/lib/export-utils";
 
 const TODAY = new Date().toDateString();
 
@@ -39,6 +46,26 @@ export default function MeetingReport() {
   const approvedCount = meetings.filter(m => m.approvalStatus === 'approved').length;
   const unapprovedCount = meetings.filter(m => m.approvalStatus === 'unapproved').length;
 
+  const COLUMNS = ['Title', 'Class', 'Subject', 'Host', 'Date', 'Time', 'Duration (min)', 'Participants', 'Status'];
+  const toRows = (data: Meeting[]) =>
+    data.map(m => [
+      m.title,
+      m.class,
+      m.subject,
+      m.hostName,
+      new Date(m.startTime).toLocaleDateString(),
+      new Date(m.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      m.duration,
+      m.participantCount,
+      m.approvalStatus === 'approved' ? 'Approved' : 'Pending',
+    ]);
+
+  const handleExportPDF = () =>
+    exportPDF('Meeting Statistics', `Filter: ${activeTab} — ${filtered.length} records`, COLUMNS, toRows(filtered));
+
+  const handleExportExcel = () =>
+    exportExcel('Meeting_Statistics', 'Meetings', COLUMNS, toRows(filtered));
+
   return (
     <MainLayout>
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
@@ -46,9 +73,21 @@ export default function MeetingReport() {
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Meeting Statistics</h1>
           <p className="text-muted-foreground mt-1">Review session details and approve requests.</p>
         </div>
-        <Button variant="outline" className="bg-white hover-elevate">
-          <Download className="w-4 h-4 mr-2" /> Export PDF
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" className="bg-white hover-elevate">
+              <Download className="w-4 h-4 mr-2" /> Export
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={handleExportPDF}>
+              <FileText className="w-4 h-4 mr-2 text-red-500" /> Export PDF
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={handleExportExcel}>
+              <FileSpreadsheet className="w-4 h-4 mr-2 text-green-600" /> Export Excel (.xlsx)
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
