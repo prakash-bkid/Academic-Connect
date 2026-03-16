@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Download, Filter, FileText, FileSpreadsheet } from "lucide-react";
 import { exportPDF, exportExcel } from "@/lib/export-utils";
+import { TablePagination } from "@/components/ui/table-pagination";
 
 const ALL_RECORDS = [
   { id: 1, name: 'Rahul Kumar',  studentId: 'STU2024001', class: 'CS-101', date: '2024-03-15', meeting: 'Computer Science Basics',  status: 'present', duration: '55m' },
@@ -32,6 +33,10 @@ export default function AttendanceReport() {
   const [filterType, setFilterType] = useState("all");
   const [filterValue, setFilterValue] = useState("all");
   const [dateFilter, setDateFilter] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
+
+  const handleTabChange = (tab: string) => { setActiveTab(tab); setPage(1); };
 
   const presentCount = ALL_RECORDS.filter(r => r.status === 'present').length;
   const absentCount  = ALL_RECORDS.filter(r => r.status === 'absent').length;
@@ -57,6 +62,8 @@ export default function AttendanceReport() {
   const uniqueClasses  = [...new Set(ALL_RECORDS.map(r => r.class))];
   const uniqueStudents = [...new Set(ALL_RECORDS.map(r => r.studentId))];
   const uniqueMeetings = [...new Set(ALL_RECORDS.map(r => r.meeting))];
+
+  const paginated = displayed.slice((page - 1) * pageSize, page * pageSize);
 
   const ATT_COLUMNS = ['Student Name', 'Student ID', 'Class', 'Meeting', 'Date', 'Duration', 'Status'];
   const toRows = () =>
@@ -147,7 +154,7 @@ export default function AttendanceReport() {
             <Button
               variant="outline"
               className="h-10 px-6 w-full md:w-auto"
-              onClick={() => { setFilterType('all'); setFilterValue('all'); setDateFilter(''); setActiveTab('all'); }}
+              onClick={() => { setFilterType('all'); setFilterValue('all'); setDateFilter(''); setActiveTab('all'); setPage(1); }}
             >
               <Filter className="w-4 h-4 mr-2" /> Clear
             </Button>
@@ -178,7 +185,7 @@ export default function AttendanceReport() {
       {/* Table with tab filter */}
       <Card className="shadow-sm overflow-hidden">
         <div className="border-b px-4 py-2 bg-muted/30">
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <Tabs value={activeTab} onValueChange={handleTabChange}>
             <TabsList className="bg-transparent h-10 p-0 space-x-4">
               <TabsTrigger value="all" className="data-[state=active]:bg-background data-[state=active]:shadow-sm rounded-md px-4">
                 All <span className="ml-1.5 text-[10px] bg-muted rounded-full px-1.5 py-0.5">{ALL_RECORDS.length}</span>
@@ -216,7 +223,7 @@ export default function AttendanceReport() {
                   </td>
                 </tr>
               ) : (
-                displayed.map((record) => (
+                paginated.map((record) => (
                   <tr key={record.id} className="bg-card hover:bg-muted/30 transition-colors">
                     <td className="px-6 py-4">
                       <p className="font-semibold text-foreground">{record.name}</p>
@@ -237,6 +244,13 @@ export default function AttendanceReport() {
             </tbody>
           </table>
         </div>
+        <TablePagination
+          total={displayed.length}
+          page={page}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={(s) => { setPageSize(s); setPage(1); }}
+        />
       </Card>
     </MainLayout>
   );

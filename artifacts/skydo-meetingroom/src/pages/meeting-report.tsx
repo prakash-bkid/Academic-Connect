@@ -14,6 +14,7 @@ import {
 import { Download, Eye, CheckCircle, XCircle, FileText, FileSpreadsheet } from "lucide-react";
 import { MOCK_MEETINGS, Meeting } from "@/lib/mock-data";
 import { exportPDF, exportExcel } from "@/lib/export-utils";
+import { TablePagination } from "@/components/ui/table-pagination";
 
 const TODAY = new Date().toDateString();
 
@@ -22,6 +23,10 @@ export default function MeetingReport() {
   const [selectedMeeting, setSelectedMeeting] = useState<Meeting | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [meetings, setMeetings] = useState<Meeting[]>(MOCK_MEETINGS);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
+
+  const handleTabChange = (tab: string) => { setActiveTab(tab); setPage(1); };
 
   const openDetails = (meeting: Meeting) => {
     setSelectedMeeting(meeting);
@@ -42,6 +47,8 @@ export default function MeetingReport() {
     if (activeTab === 'unapproved') return m.approvalStatus === 'unapproved';
     return true;
   });
+
+  const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   const approvedCount = meetings.filter(m => m.approvalStatus === 'approved').length;
   const unapprovedCount = meetings.filter(m => m.approvalStatus === 'unapproved').length;
@@ -115,7 +122,7 @@ export default function MeetingReport() {
 
       <Card className="shadow-sm overflow-hidden">
         <div className="border-b px-4 py-2 bg-muted/30 overflow-x-auto">
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <Tabs value={activeTab} onValueChange={handleTabChange}>
             <TabsList className="bg-transparent h-10 p-0 space-x-2 shrink-0">
               <TabsTrigger value="all" className="data-[state=active]:bg-background rounded-md">
                 All Meetings <span className="ml-1.5 text-[10px] bg-muted rounded-full px-1.5 py-0.5">{meetings.length}</span>
@@ -153,7 +160,7 @@ export default function MeetingReport() {
                   </td>
                 </tr>
               ) : (
-                filtered.map((meeting) => (
+                paginated.map((meeting) => (
                   <tr key={meeting.id} className="bg-card hover:bg-muted/30 transition-colors">
                     <td className="px-6 py-4">
                       <p className="font-semibold text-foreground">{meeting.title}</p>
@@ -183,6 +190,13 @@ export default function MeetingReport() {
             </tbody>
           </table>
         </div>
+        <TablePagination
+          total={filtered.length}
+          page={page}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={(s) => { setPageSize(s); setPage(1); }}
+        />
       </Card>
 
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
