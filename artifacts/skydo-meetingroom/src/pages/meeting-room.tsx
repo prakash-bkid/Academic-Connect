@@ -25,7 +25,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 export default function MeetingRoom() {
   const { user } = useAuth();
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   
   // Parse role from URL or default to auth user role
   const searchParams = new URLSearchParams(window.location.search);
